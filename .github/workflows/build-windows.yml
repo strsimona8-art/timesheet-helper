@@ -1,0 +1,58 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    env:
+      CGO_ENABLED: '0'
+      GOOS: windows
+      GOARCH: amd64
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Install dependencies
+        run: go mod tidy
+
+      - name: Check code
+        run: go vet ./...
+
+      - name: Run tests
+        run: go test -count=1 ./...
+
+      - name: Build EXE
+        run: |
+          New-Item -ItemType Directory -Force dist
+          go build -trimpath -o dist/timesheet.exe ./cmd/timesheet
+
+      - name: Check application startup
+        run: ./scripts/smoke-windows.ps1 -ExePath ./dist/timesheet.exe
+
+      - name: Prepare files
+        run: |
+          Copy-Item START_HERE.txt dist/
+          Copy-Item config.example.json dist/
+
+      - name: Upload Windows application
+        uses: actions/upload-artifact@v4
+        with:
+          name: Timesheet-Windows-x64
+          path: dist/
+          retention-days: 7

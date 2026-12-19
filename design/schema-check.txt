@@ -1,0 +1,1 @@
+OK: SQLite 3.55.0, 40 таблиц, integrity_check и foreign_key_check, базовые ограничения.

@@ -1,0 +1,9 @@
+{
+  "listen_address": "127.0.0.1:8080",
+  "data_dir": "data",
+  "backup_dir": "backups",
+  "templates_dir": "templates",
+  "logs_dir": "logs",
+  "timezone": "Europe/Chisinau",
+  "backup_retention_days": 30
+}

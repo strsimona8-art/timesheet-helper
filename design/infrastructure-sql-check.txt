@@ -1,0 +1,1 @@
+OK: SQLite 3.55.0; Up/Down, WAL, VACUUM INTO живой и read-only БД, integrity/foreign keys.

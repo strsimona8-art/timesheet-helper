@@ -1,0 +1,92 @@
+openapi: 3.1.0
+info:
+  title: Timesheet (Помощник табельщика)
+  version: 0.1.0-stage0
+servers:
+  - url: http://127.0.0.1:8080/api/v1
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Проверка процесса
+      responses:
+        '200':
+          description: Сервер работает
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [status]
+                    properties:
+                      status: {const: ok}
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /ready:
+    get:
+      operationId: getReady
+      summary: Проверка доступности и идентификатора базы приложения
+      responses:
+        '200':
+          description: База готова
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [status]
+                    properties:
+                      status: {const: ready}
+        '503':
+          description: База недоступна
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /version:
+    get:
+      operationId: getVersion
+      summary: Версия приложения
+      responses:
+        '200':
+          description: Версия приложения
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [version]
+                    properties:
+                      version: {type: string}
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+  responses:
+    Forbidden:
+      description: Отклонён недоверенный Host/Origin
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
